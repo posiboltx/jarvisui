@@ -1,0 +1,47 @@
+{
+  "name": "@posibolt/jarvisui",
+  "version": "0.1.0",
+  "description": "Two-way data binding between plain JavaScript objects and data-jarvis HTML markup, with delegated events and a small JSON command client. No dependencies, no build step.",
+  "keywords": [
+    "two-way-binding",
+    "data-binding",
+    "dom",
+    "forms",
+    "vanilla-js",
+    "es-module"
+  ],
+  "license": "MIT",
+  "author": "Posibolt",
+  "type": "module",
+  "exports": {
+    ".": "./src/jarvisui.js"
+  },
+  "main": "./src/jarvisui.js",
+  "module": "./src/jarvisui.js",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/posiboltx/jarvisui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/posiboltx/jarvisui/issues"
+  },
+  "homepage": "https://github.com/posiboltx/jarvisui#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.js",
+    "test": "playwright test --project=chromium --project=firefox"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "bootstrap": "^5.3.8"
+  }
+}

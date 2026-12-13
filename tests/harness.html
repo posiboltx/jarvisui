@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Harness page of the browser tests (tests/*.spec.js). Loads src/jarvisui.js as a native ES module through
+     tests/harness.js, and Bootstrap's bundle for the optional tooltip. Holds the fixture templates the tests
+     mount into #fixture with window.harness.mount(id). -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>JarvisUI tests</title>
+    <script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<div id="fixture"></div>
+
+<!-- control on a form -->
+<template id="fx-form">
+    <form data-jarvis="form1" data-jarvis-bd>
+        <div><input type="text" data-jarvis="name" data-jarvis-callback="cb"></div>
+        <input type="number" data-jarvis="qty">
+        <input type="checkbox" data-jarvis="active">
+        <textarea data-jarvis="note"></textarea>
+        <select data-jarvis="kind" data-jarvis-options="kinds"></select>
+        <label data-jarvis="title"></label>
+        <div data-jarvis="text"></div>
+        <img data-jarvis="photo" alt="">
+        <input type="text" data-jarvis="org.name">
+        <table><tbody><tr><td data-jarvis="status"></td></tr></tbody></table>
+    </form>
+</template>
+
+<!-- control with an array on a table row template -->
+<template id="fx-table">
+    <table data-jarvis="lines">
+        <thead><tr><th>Name</th><th></th></tr></thead>
+        <tbody>
+            <tr data-jarvis="rows" data-jarvis-bd data-jarvis-callback="cb">
+                <td data-jarvis="name"></td>
+                <td data-jarvis="status" data-jarvis-mapper="statusMap"></td>
+                <td><button type="button" data-jarvis="rowBtn"><span class="inner">x</span></button></td>
+            </tr>
+        </tbody>
+    </table>
+</template>
+
+<!-- array on a div repeat -->
+<template id="fx-div">
+    <div data-jarvis="cards">
+        <div data-jarvis="items" data-jarvis-bd><div data-jarvis="label"></div></div>
+    </div>
+</template>
+
+<!-- dynamic table (matrix) -->
+<template id="fx-matrix">
+    <table data-jarvis="matrix" data-jarvis-dynamic-array></table>
+</template>
+
+<!-- selects -->
+<template id="fx-select">
+    <form id="selectForm" data-jarvis="selectForm">
+        <select data-jarvis="kind" data-jarvis-options="kinds" data-jarvis-bd></select>
+        <input is="select-input" type="text" data-jarvis="status.name" data-jarvis-options="statuses">
+        <input is="select-input" type="text" data-jarvis="other.name" data-jarvis-options="statuses" data-all="false">
+    </form>
+</template>
+
+<!-- radio group -->
+<template id="fx-radio">
+    <form data-jarvis="radioForm" data-jarvis-bd>
+        <div data-jarvis="choiceRepeat">
+            <input type="radio" name="choice" data-jarvis="choice" data-jarvis-options="choices"
+                   data-jarvis-repeat="choiceRepeat" data-jarvis-callback="cb">
+        </div>
+    </form>
+</template>
+
+<!-- events -->
+<template id="fx-events">
+    <div id="eventsRoot" class="events-root">
+        <button type="button" data-jarvis="btn1">One</button>
+        <a href="#x" data-jarvis="link1">Link</a>
+        <input type="text" data-jarvis="field1">
+        <div id="later"></div>
+        <form data-jarvis="validatedForm"><input type="text" required data-jarvis="requiredField">
+            <button type="button" data-jarvis="submitBtn">Save</button></form>
+    </div>
+</template>
+
+<!-- file input for multipart -->
+<template id="fx-file">
+    <input type="file" data-jarvis="files" multiple>
+</template>
+
+<!-- privilege tags -->
+<template id="fx-priv">
+    <div id="privScope">
+        <button type="button" data-jarvis-display="action.save">Save</button>
+        <div data-jarvis-display="amount"><input type="text"><button type="button">x</button></div>
+        <span data-jarvis-display="secret">secret</span>
+        <button type="button" data-jarvis-display="action.retry" disabled>Retry</button>
+    </div>
+    <div id="otherScope"><span data-jarvis-display="secret">other</span></div>
+    <form data-jarvis="privForm"><input type="text" data-jarvis="code" data-jarvis-display="code"></form>
+</template>
+
+<!-- custom component and select-input (test-only stand-ins, tests/fixtures) -->
+<template id="fx-components">
+    <form data-jarvis="componentForm">
+        <input is="select-input" type="text" data-jarvis="kind.name" data-jarvis-options="kinds">
+        <test-picker data-jarvis="range"></test-picker>
+    </form>
+</template>
+
+<!-- data-* fallback -->
+<template id="fx-data">
+    <div id="dataEl" data-flag="true" data-off="false" data-none="null" data-count="42" data-obj='{"a":1}'
+         data-list="[1,2]" data-text="plain" data-original-id="keep"></div>
+</template>
+
+<script type="module" src="/tests/harness.js"></script>
+</body>
+</html>
