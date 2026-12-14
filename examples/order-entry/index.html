@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- JarvisUI example: sales order entry. The server is faked in app.js with setTransport: run
+     `node scripts/serve.js` and open http://127.0.0.1:4173/examples/order-entry/ -->
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JarvisUI example: order entry</title>
+    <link rel="stylesheet" href="../examples.css">
+    <style>
+        .lines td { padding: .3rem .4rem; }
+        .lines select { width: 100%; }
+        .lines jarvis-number-input { width: 100%; }
+        .totals { display: flex; justify-content: flex-end; gap: 2rem; margin: 1rem 0; }
+        .totals dl { display: grid; grid-template-columns: auto 10rem; gap: .25rem 1rem; margin: 0; }
+        .totals dt { text-align: right; color: var(--muted); }
+        .totals dd { margin: 0; text-align: right; font-weight: 600; }
+        .totals jarvis-number-input { width: 10rem; }
+        #orderNo { font-weight: 600; }
+    </style>
+</head>
+<body>
+<p class="back"><a href="../">All examples</a></p>
+<header class="about">
+    <h1>Order entry</h1>
+    <p>A sales order: a header, a grid of lines with live line totals and order totals, removing a line after the
+        server asks "are you sure?", and a save that shows the server's field errors next to the header fields.
+        Choosing a product looks up its price on the server; Save waits for that lookup first.</p>
+    <p>Uses <code>control</code> with <code>data-jarvis-bd</code>, <code>input is="select-input"</code>,
+        <code>push</code> / <code>splice</code> on a bound array, field updates of its items, <code>handle</code>, <code>rowIndex</code>,
+        <code>fetch</code> with a confirmation, <code>onMessage</code>, <code>registerErrorHandler</code> (with
+        field errors), <code>awaitPendingActivity</code>, and the <code>&lt;jarvis-tag-input&gt;</code> and
+        <code>&lt;jarvis-number-input&gt;</code> components.</p>
+</header>
+
+<form data-jarvis="orderHeader" data-jarvis-bd class="grid" novalidate>
+    <label>Order no.</label>
+    <div data-jarvis="orderNo" id="orderNo"></div>
+    <label for="customer">Customer</label>
+    <input id="customer" is="select-input" list="customerList" autocomplete="off" placeholder="Type to search"
+           data-jarvis="customer.name" data-jarvis-options="customers">
+    <label for="orderDate">Order date</label>
+    <input id="orderDate" type="date" data-jarvis="orderDate">
+    <label for="currency">Currency</label>
+    <select id="currency" data-jarvis="currency" data-jarvis-options="currencies"></select>
+    <label id="tagsLabel">Tags</label>
+    <jarvis-tag-input data-jarvis="tags" aria-label="Order tags" placeholder="Type a tag, then Enter"></jarvis-tag-input>
+    <label for="notes">Notes</label>
+    <textarea id="notes" data-jarvis="notes"></textarea>
+</form>
+<datalist id="customerList"></datalist>
+
+<h2>Lines</h2>
+<table data-jarvis="orderLines" class="lines">
+    <thead>
+        <tr><th>Product</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Line total</th><th></th></tr>
+    </thead>
+    <tbody>
+        <tr data-jarvis="lines" data-jarvis-bd>
+            <td><select data-jarvis="productId" data-jarvis-options="products" aria-label="Product"></select></td>
+            <td><jarvis-number-input data-jarvis="quantity" data-decimals="0" aria-label="Quantity"></jarvis-number-input></td>
+            <td><jarvis-number-input data-jarvis="price" class="money" aria-label="Price"></jarvis-number-input></td>
+            <td><jarvis-number-input data-jarvis="total" class="money" readonly aria-label="Line total"></jarvis-number-input></td>
+            <td><button type="button" data-jarvis="removeLine">Remove</button></td>
+        </tr>
+    </tbody>
+</table>
+<div class="actions"><button type="button" data-jarvis="addLine">Add line</button></div>
+
+<div class="totals" data-jarvis="orderTotals" data-jarvis-bd>
+    <dl>
+        <dt>Items</dt><dd><div data-jarvis="itemCount">0</div></dd>
+        <dt>Order total</dt>
+        <dd><jarvis-number-input data-jarvis="total" class="money" readonly aria-label="Order total"></jarvis-number-input></dd>
+    </dl>
+</div>
+
+<div class="actions"><button type="button" class="primary" data-jarvis="saveOrder">Save order</button></div>
+<div id="message" class="status" role="status"></div>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle" data-role="title"></h2>
+    <p data-role="message"></p>
+    <div class="actions">
+        <button type="button" class="primary" data-role="yes">Yes</button>
+        <button type="button" data-role="no">No</button>
+    </div>
+</dialog>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

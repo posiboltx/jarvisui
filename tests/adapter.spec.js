@@ -215,8 +215,9 @@ test.describe('setMessages', () => {
         expect(result.own).toEqual([
             ['The file is too large', -1], ['Request timed out', -2], ['Too big', -1], ['Too slow', -2],
         ])
-        expect(result.alerts).toEqual(['Server down', 'Internal Server Error'])
-        expect(result.errors).toEqual([['The file is too large', -1]])
+        // a network failure with an error handler registered goes to it (code 0), not to alert
+        expect(result.alerts).toEqual([])
+        expect(result.errors).toEqual([['Server down', 0], ['Internal Server Error', 0], ['The file is too large', -1]])
     })
 
     test('allOption in sanitizeCustomElements and matrixCellUnavailable on a matrix cell without data', async ({ page }) => {

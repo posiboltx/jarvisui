@@ -1,5 +1,5 @@
 // JarvisUI example: list + edit form, with a fake server given through setTransport.
-import * as jarvis from '../src/jarvisui.js'
+import * as jarvis from '../../src/jarvisui.js'
 
 /* ------------------------------------------------------------------------------------------
  * A fake server. It answers with the default envelope that apiResponseAdapter reads:
@@ -94,55 +94,70 @@ jarvis.registerErrorHandler(
     },
 )
 
-let model = null          // { customers: [...] }, bound to the table
+// The table is bound to an empty list at once, so that its row template is out of the page (nothing to click) until the
+// customers arrive; the form gets a blank record at once too
+let model = jarvis.control('customerTable', { customers: [] }, { statusNames })   // { customers: [...] }
 let form = null           // the record bound to the form
-let editIndex = -1
+let editing = null        // the item of model.customers being edited (null for a new customer)
 
-const editRecord = (record, index) => {
+const editRecord = (record, item) => {
     clearFieldErrors()
-    editIndex = index
-    document.getElementById('formTitle').textContent = index >= 0 ? `Edit ${record.name}` : 'New customer'
+    editing = item
+    document.getElementById('formTitle').textContent = item !== null ? `Edit ${record.name}` : 'New customer'
     form = jarvis.control('customerForm', record, { statuses })
 }
 
 const blank = () => ({ id: null, name: '', city: '', status: 'A', active: true })
 
+editRecord(blank(), null)
+
 const start = async () => {
     const customers = await jarvis.fetch(api.list, {})
-    model = jarvis.control('customerTable', { customers }, { statusNames })
-    editRecord(blank(), -1)
+    if (customers) {
+        model = jarvis.control('customerTable', { customers }, { statusNames })   // the rows are drawn
+    }
 }
 
 jarvis.handle('edit', 'click', (e) => {
     const row = jarvis.rowData(e.currentTarget)
-    editRecord(jarvis.deepcopy(row), jarvis.rowIndex(e.currentTarget))
+    if (row) {
+        editRecord(jarvis.deepcopy(row), row)
+    }
 })
 
 jarvis.handle('remove', 'click', async (e) => {
     const row = jarvis.rowData(e.currentTarget)
-    const index = jarvis.rowIndex(e.currentTarget)
+    if (!row) {
+        return
+    }
     const done = await jarvis.fetch({ ...api.remove, onMessage: (m) => say(m) }, { id: row.id, name: row.name }, true)
-    if (done) {
-        model.customers.jarvisSplice(index, 1)
-        if (editIndex === index) editRecord(blank(), -1)
+    // Found again by its item: other rows may have gone while the confirmation was open
+    const index = model.customers.indexOf(row)
+    if (done && index >= 0) {
+        model.customers.splice(index, 1)
+        if (editing === row) {
+            editRecord(blank(), null)
+        }
     }
 })
 
 jarvis.handle('clear', 'click', () => {
     say('')
-    editRecord(blank(), -1)
+    editRecord(blank(), null)
 })
 
 jarvis.handle('save', 'click', async () => {
     clearFieldErrors()
     const saved = await jarvis.fetch({ ...api.save, onMessage: (m) => say(m) }, form)
     if (!saved) return
-    if (editIndex >= 0) {
-        model.customers[editIndex] = saved          // the row re-renders
+    // The row being edited, found by its item (its index changes when rows before it are deleted)
+    const index = editing === null ? -1 : model.customers.indexOf(editing)
+    if (index >= 0) {
+        model.customers[index] = saved              // the row re-renders
     } else {
-        model.customers.jarvisPush(saved)           // a row is added
+        model.customers.push(saved)                 // a row is added
     }
-    editRecord(blank(), -1)
+    editRecord(blank(), null)
 })
 
 start()

@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: Apache-2.0
+   Copyright 2026 Posibolt
+   Plain styles shared by the examples. No framework. */
+
+:root { color-scheme: light dark; --accent: #2f6fdf; --muted: #6b7280; --line: #d4d7dd; --error: #c62828; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; line-height: 1.4; margin: 0 auto; padding: 1.5rem; max-width: 64rem; }
+a { color: var(--accent); }
+h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+h2 { font-size: 1.15rem; margin: 1.25rem 0 .5rem; }
+
+.about { border-left: 4px solid var(--accent); padding: .25rem 0 .25rem 1rem; margin-bottom: 1.5rem; }
+.about p { margin: .35rem 0; }
+.about code { font-size: .9em; }
+.back { font-size: .9rem; }
+
+button { font: inherit; padding: .35rem .8rem; border: 1px solid var(--line); border-radius: .3rem; background: ButtonFace;
+    color: ButtonText; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, tr:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px; }
+input, select, textarea { font: inherit; padding: .35rem .5rem; border: 1px solid #8c8c8c; border-radius: .3rem; }
+textarea { min-height: 4rem; }
+
+.grid { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .6rem 1rem; align-items: center; }
+.grid > label { font-weight: 500; }
+.field { display: contents; }
+.toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+.actions { display: flex; gap: .5rem; margin-top: 1rem; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: .4rem .5rem; text-align: left; vertical-align: middle; }
+th { font-weight: 600; font-size: .9rem; }
+td.num, th.num { text-align: right; }
+tbody tr.clickable { cursor: pointer; }
+tbody tr.clickable:hover, tbody tr.selected { background: rgba(47, 111, 223, .08); }
+
+.is-invalid { border-color: var(--error) !important; outline: 1px solid var(--error); }
+.field-error { grid-column: 2; color: var(--error); font-size: .875rem; }
+.status { min-height: 1.5rem; margin: 1rem 0; }
+.status.error { color: var(--error); }
+
+dialog { border: 1px solid var(--line); border-radius: .5rem; padding: 1.25rem; max-width: 26rem; }
+dialog::backdrop { background: rgba(0, 0, 0, .35); }
+dialog h2 { margin-top: 0; }
+
+.gallery { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.gallery li { border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; }
+.gallery a { font-weight: 600; font-size: 1.1rem; }
+.gallery p { margin: .35rem 0 0; }

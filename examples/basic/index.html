@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- JarvisUI example: a customer list and an edit form. The "server" is faked in app.js with setTransport,
+     so the page runs from `node scripts/serve.js` with no backend: open http://127.0.0.1:4173/examples/basic/ -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JarvisUI example: customers</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 52rem; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }
+        th, td { border-bottom: 1px solid #ddd; padding: .4rem .6rem; text-align: left; }
+        form { display: grid; grid-template-columns: 8rem 1fr; gap: .5rem 1rem; align-items: center; }
+        form .actions { grid-column: 2; display: flex; gap: .5rem; }
+        .is-invalid { border-color: #c00; outline: 1px solid #c00; }
+        .field-error { grid-column: 2; color: #c00; font-size: .875rem; }
+        #message { min-height: 1.5rem; margin: 1rem 0; }
+        #message.error { color: #c00; }
+    </style>
+</head>
+<body>
+<p><a href="../">All examples</a></p>
+<h1>Customers</h1>
+<p>A customer table and an edit form bound to plain objects: add, edit, field errors from the server and delete
+    with an "are you sure?" confirmation. Uses <code>control</code> (two-way with <code>data-jarvis-bd</code>),
+    <code>handle</code>, <code>rowData</code>/<code>rowIndex</code>, <code>push</code>/<code>splice</code> on a bound array,
+    <code>fetch</code>, <code>registerErrorHandler</code> and <code>setTransport</code>.</p>
+
+<table data-jarvis="customerTable">
+    <thead><tr><th>Name</th><th>City</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+        <tr data-jarvis="customers" data-jarvis-bd>
+            <td data-jarvis="name"></td>
+            <td data-jarvis="city"></td>
+            <td data-jarvis="status" data-jarvis-mapper="statusNames"></td>
+            <td>
+                <button type="button" data-jarvis="edit">Edit</button>
+                <button type="button" data-jarvis="remove">Delete</button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="formTitle">New customer</h2>
+<form data-jarvis="customerForm" data-jarvis-bd novalidate>
+    <label for="name">Name</label>
+    <input id="name" type="text" data-jarvis="name">
+    <label for="city">City</label>
+    <input id="city" type="text" data-jarvis="city">
+    <label for="status">Status</label>
+    <select id="status" data-jarvis="status" data-jarvis-options="statuses"></select>
+    <label for="active">Active</label>
+    <input id="active" type="checkbox" data-jarvis="active">
+    <div class="actions">
+        <button type="button" data-jarvis="save">Save</button>
+        <button type="button" data-jarvis="clear">New</button>
+    </div>
+</form>
+
+<div id="message" role="status"></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

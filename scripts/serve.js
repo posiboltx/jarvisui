@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Posibolt
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Posibolt
 //
 // A minimal static file server for the tests and the examples. No dependencies.
 //   node scripts/serve.js [port]        (default 4173, or the PORT environment variable)

@@ -10,18 +10,24 @@
     "vanilla-js",
     "es-module"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Posibolt",
   "type": "module",
   "exports": {
-    ".": "./src/jarvisui.js"
+    ".": "./src/jarvisui.js",
+    "./components/*": "./components/*",
+    "./package.json": "./package.json"
   },
   "main": "./src/jarvisui.js",
   "module": "./src/jarvisui.js",
   "files": [
     "src",
+    "components",
+    "docs",
     "README.md",
+    "SECURITY.md",
     "LICENSE",
+    "NOTICE",
     "CHANGELOG.md"
   ],
   "sideEffects": false,

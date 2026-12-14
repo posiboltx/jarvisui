@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- JarvisUI example: stock entry in a size × colour matrix. The server is faked in app.js with setTransport:
+     run `node scripts/serve.js` and open http://127.0.0.1:4173/examples/matrix/ -->
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JarvisUI example: stock matrix</title>
+    <link rel="stylesheet" href="../examples.css">
+    <style>
+        .matrix { width: auto; }
+        .matrix th, .matrix td { text-align: center; min-width: 5.5rem; }
+        .matrix tbody td:first-child { text-align: left; font-weight: 600; }
+        .matrix input { width: 5rem; text-align: right; }
+        /* A combination that is not made: the library puts an empty div.inactive-variant-cell with a title in it */
+        .inactive-variant-cell { height: 1.9rem; border-radius: .3rem;
+            background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(128, 128, 128, .25) 6px 8px); }
+        .summary { margin: 1rem 0; }
+    </style>
+</head>
+<body>
+<p class="back"><a href="../">All examples</a></p>
+<header class="about">
+    <h1>Stock matrix</h1>
+    <p>Stock on hand per size and colour, entered in one table. Each cell takes a whole number; combinations
+        that are not made are shaded and have no field. The read-only switch shows the same data as text, and
+        Save sends the cells to the server.</p>
+    <p>Uses <code>control</code> on a <code>table</code> with <code>data-jarvis-dynamic-array</code> and a
+        <code>jarvisMatrix</code> object (<code>integer</code> columns), <code>data-jarvis-ro</code>,
+        <code>data-jarvis-callback</code>, <code>handle</code> and <code>fetch</code>.</p>
+</header>
+
+<div class="toolbar">
+    <label for="product">Product</label>
+    <select id="product" data-jarvis="product"></select>
+    <label><input type="checkbox" data-jarvis="readOnly"> Read only</label>
+</div>
+
+<table data-jarvis="stockMatrix" data-jarvis-dynamic-array data-jarvis-callback="labelCells" class="matrix"
+       aria-label="Stock by size and colour"></table>
+
+<p class="summary">Total units: <strong id="totalUnits">0</strong></p>
+<div class="actions"><button type="button" class="primary" data-jarvis="saveStock">Save</button></div>
+<div id="message" class="status" role="status"></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,10 +1,10 @@
-// Smoke test of the runnable example in examples/: list, validation, add, edit and delete with a confirmation.
+// Smoke test of the runnable example in examples/basic/: list, validation, add, edit and delete with a confirmation.
 import { test, expect } from '@playwright/test'
-test('examples/index.html: list, field errors, add, edit, delete with confirm', async ({ page }) => {
+test('examples/basic: list, field errors, add, edit, delete with confirm', async ({ page }) => {
     const errors = []
     page.on('pageerror', e => errors.push(String(e)))
     page.on('dialog', d => d.accept())
-    await page.goto('/examples/')
+    await page.goto('/examples/basic/')
     const rows = page.locator('table[data-jarvis="customerTable"] tbody tr')
     await expect(rows).toHaveCount(3)
     await expect(rows.nth(1).locator('td').nth(2)).toHaveText('On hold')
@@ -31,4 +31,14 @@ test('examples/index.html: list, field errors, add, edit, delete with confirm', 
     await expect(rows).toHaveCount(3)
     await expect(page.locator('#message')).toHaveText('Deleted Blue Harbour')
     expect(errors).toEqual([])
+})
+
+test('examples/: the gallery links every example', async ({ page }) => {
+    await page.goto('/examples/')
+    const links = page.locator('.gallery a')
+    await expect(links).toHaveCount(4)
+    for (const href of await links.evaluateAll(as => as.map(a => a.getAttribute('href')))) {
+        const response = await page.request.get(new URL(href, page.url()).toString())
+        expect(response.status(), href).toBe(200)
+    }
 })

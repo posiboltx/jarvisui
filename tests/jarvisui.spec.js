@@ -106,8 +106,7 @@ test.describe('arrays', () => {
         expect(result.callbacksOnRows).toBeGreaterThanOrEqual(3)
     })
 
-    // Setting length = 0 does not clear the rows of a table (refreshTable ignores 'length'), so rows are cleared
-    // with jarvisSplice(0, n)
+    // jarvisSplice(0, n) clears the rows (as splice(0, n) and length = 0 do; see arrays.spec.js)
     test('clearing the rows with jarvisSplice', async ({ page }) => {
         const count = await page.evaluate(() => {
             const { jarvis, harness } = window
@@ -162,7 +161,7 @@ test.describe('dynamic table', () => {
         expect(result.headers).toEqual(['', 'Col 1', 'Col 2'])
         expect(result.rowName).toBe('Row <b>1</b>')
         expect(result.restored).toBe('5')
-        expect(result.stored).toBe('9')
+        expect(result.stored).toBe(9)          // an integer column stores a Number (0.1.0)
         expect(result.secondValue).toBe("1' onfocus='x")
         expect(result.onfocus).toBe(false)
     })
@@ -361,6 +360,47 @@ test.describe('privilege tags', () => {
         expect(result.perRow).toEqual([false, true])
         expect(result.fromControl).toBe(true)
     })
+
+    test('field permissions: lowercase hidden/readonly, editable in either case, access-scope flag, other values', async ({ page }) => {
+        const result = await page.evaluate(() => {
+            const { jarvis, harness } = window
+            const q = (s) => document.querySelector(s)
+            const state = (key, scope = '#privScope') => {
+                const el = q(`${scope} [data-jarvis-display="${key}"]`)
+                return { hidden: el.style.display === 'none', disabled: el.hasAttribute('disabled') }
+            }
+            harness.mount('fx-priv')
+            q('[data-jarvis-display="action.save"]').setAttribute('disabled', 'disabled')
+            jarvis.handlePrivConfig({ secret: 'hidden', amount: 'readonly', 'action.retry': 'editable', 'action.save': 'EDITABLE' }, undefined, 'privScope')
+            const lower = {
+                secret: state('secret'), amount: state('amount'),
+                amountChildDisabled: q('[data-jarvis-display="amount"] input').hasAttribute('disabled'),
+                retry: state('action.retry'), save: state('action.save'),
+            }
+            // Outside the access scope, editable elements are hidden; hidden and readonly are applied as given
+            harness.mount('fx-priv')
+            jarvis.handlePrivConfig({ 'action.retry': 'editable', 'action.save': 'EDITABLE', amount: 'readonly', secret: 'hidden' }, false, 'privScope')
+            const outOfScope = { retry: state('action.retry'), save: state('action.save'), amount: state('amount'), secret: state('secret') }
+            // Values other than hidden/readonly (in upper or lower case) are editable, as before
+            harness.mount('fx-priv')
+            jarvis.handlePrivConfig({ 'action.retry': 'Hidden', amount: 'ReadOnly', secret: 'whatever' }, undefined, 'privScope')
+            const other = { retry: state('action.retry'), amount: state('amount'), secret: state('secret') }
+            harness.mount('fx-priv')
+            jarvis.control('privForm', { code: 'X', privConfig: { code: 'readonly' } }, {})
+            return { lower, outOfScope, other, fromControl: q('[data-jarvis="code"]').hasAttribute('disabled') }
+        })
+        const visible = { hidden: false, disabled: false }
+        expect(result.lower).toEqual({
+            secret: { hidden: true, disabled: false }, amount: { hidden: false, disabled: true }, amountChildDisabled: true,
+            retry: visible, save: visible,
+        })
+        expect(result.outOfScope).toEqual({
+            retry: { hidden: true, disabled: true }, save: { hidden: true, disabled: false },
+            amount: { hidden: false, disabled: true }, secret: { hidden: true, disabled: false },
+        })
+        expect(result.other).toEqual({ retry: visible, amount: visible, secret: visible })
+        expect(result.fromControl).toBe(true)
+    })
 })
 
 test.describe('fetch against a stub server', () => {
@@ -409,7 +449,7 @@ test.describe('fetch against a stub server', () => {
         expect(result.confirms).toBe(3)
     })
 
-    test('202 returned, 403 to the logout handler once, 500, network failure, empty 2xx body', async ({ page }) => {
+    test('202 returned, 403 to the logout handler once, 500, network failure to the error handler, empty 2xx body', async ({ page }) => {
         await stub(page, 'accepted', { status: 202, json: envelope({ httpStatusCode: 202, data: { job: 1 } }) })
         await stub(page, 'forbidden', { status: 403, json: envelope({ httpStatusCode: 403, message: 'Your session has timed out.', errorCode: 'error_session_expired' }) })
         await stub(page, 'boom', { status: 500, json: envelope({ httpStatusCode: 500, message: 'Failed', errorCode: 'error_internal' }) })
@@ -433,9 +473,10 @@ test.describe('fetch against a stub server', () => {
         expect(result.forbidden).toBeNull()
         expect(result.logout).toEqual(['Your session has timed out.'])
         expect(result.boom).toBeNull()
-        expect(result.errors).toEqual([['Failed', 'error_internal']])
+        // a network failure goes to the registered error handler with code 0, not to alert
+        expect(result.errors).toEqual([['Failed', 'error_internal'], ['Internal Server Error', 0]])
         expect(result.down).toBeNull()
-        expect(result.alerts).toEqual(['Internal Server Error'])
+        expect(result.alerts).toEqual([])
         expect(result.empty).toBeNull()
     })
 

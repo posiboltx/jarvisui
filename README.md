@@ -13,6 +13,85 @@ no runtime dependencies, no build step, no virtual DOM: your HTML stays the temp
   adapter: success data, informational messages, field errors, "are you sure?" confirmations,
   logout on an expired session.
 
+## Why JarvisUI?
+
+There is no shortage of front-end frameworks, so it is fair to ask why another one. JarvisUI was
+built from the work of shipping real, data-driven applications, and it solves the problems those
+applications run into again and again, in one small file with no dependencies.
+
+### Your HTML stays the template
+
+Screens are plain HTML with `data-jarvis` attributes. There is no template language, no virtual
+DOM, no compiler and no build step: a single ES module. Anyone who can write HTML
+and CSS can build or change a screen, and the page in the browser is the page in the file. It
+works with any CSS framework, or none.
+
+### Data binding that covers real screens
+
+- **Two-way binding of forms and nested objects.** Assigning to the object, or to an object nested
+  in it at any depth, updates the page; editing a field updates the object: text, numbers,
+  checkboxes, radios, selects, `a.b.c` paths.
+- **Lists and line grids.** An array bound to a table row or a `div` repeats it. The plain array
+  methods (`push`, `splice`, `sort`, ...) add, insert, remove and reorder rows; rows and repeats that
+  do not change are left in place and renumbered, so an editable grid needs no rendering code, and
+  thousands of rows stay fast.
+- **Matrix tables.** A rows × columns grid of typed cells from one data structure.
+- **Option lists and value mapping.** Selects, radio groups and type-ahead inputs fed from arrays;
+  codes shown as readable labels in table cells.
+- **Field permissions, if you want them.** One configuration object hides fields or makes them
+  read-only, per screen or per row, so access rules sent by your server apply without
+  per-screen code.
+
+### The conversation with the server is part of the framework
+
+Making an HTTP call is easy; handling everything around it on every screen is not. JarvisUI does
+it in one place:
+
+- success data and informational messages;
+- validation errors delivered to the right fields;
+- "Are you sure?" confirmations from the server, after which the request is sent again
+  automatically;
+- logout when the session has expired;
+- a busy indicator, and `awaitPendingActivity()` so a Save click waits for changes still on their
+  way to the server;
+- request timeouts (two minutes by default, per command or page-wide), so a server that never answers
+  does not block the screen.
+
+A request is a plain object, and a screen can take its own errors or messages (`onError`,
+`onMessage`) without changing the global behaviour. Your server's response format is not imposed:
+a small response adapter tells JarvisUI how to read it.
+
+### Components without a framework
+
+Any standard custom element with `render(value)` and `value` becomes a bindable field with one
+call, `registerCustomComponent`. The `components/` folder shows how, and contributions to it are
+welcome.
+
+### Safe by default
+
+Text bound into the page is HTML-escaped, and every value placed in a selector is escaped with
+`CSS.escape`. Showing user-entered data needs no extra care.
+
+### Testable without a server
+
+`setTransport` replaces the HTTP call with a function, so screens can be built, demonstrated and
+tested against fake data with no backend. Every bundled example works this way.
+
+### Proven in production
+
+JarvisUI runs in production in many commercial products. This release is the dependency-free
+edition of the same library.
+
+### Where JarvisUI fits best
+
+- Admin panels, back offices and internal tools
+- Data entry: forms, editable grids, documents with header and lines
+- Dashboards and portals over a JSON API
+- Settings and account screens in web applications
+- Adding interactivity to pages rendered by any server, one screen at a time, without rewriting
+  the whole front end
+- Teams that want screens anyone who knows HTML can read and change
+
 ## Install
 
 ```sh
@@ -25,6 +104,9 @@ import { control, handle, fetch } from '@posibolt/jarvisui'
 
 Without a bundler, import `node_modules/@posibolt/jarvisui/src/jarvisui.js` directly with
 `<script type="module">` or an import map.
+
+There are no TypeScript type definitions yet: in a TypeScript project, declare the module yourself
+(`declare module '@posibolt/jarvisui'`) or import it from JavaScript.
 
 ## Example
 
@@ -66,8 +148,21 @@ Without a bundler, import `node_modules/@posibolt/jarvisui/src/jarvisui.js` dire
 ```
 
 A complete, runnable version (with add, delete with confirmation and field errors) is in
-[`examples/`](examples/): run `node scripts/serve.js` and open
-<http://127.0.0.1:4173/examples/>. It fakes the server with `setTransport`, so no backend is needed.
+[`examples/basic/`](https://github.com/posiboltx/jarvisui/tree/main/examples/basic): run `node scripts/serve.js` and open
+<http://127.0.0.1:4173/examples/basic/>. It fakes the server with `setTransport`, so no backend is needed.
+
+## Examples
+
+[`examples/`](https://github.com/posiboltx/jarvisui/tree/main/examples) has runnable pages: the basic list and form, an order entry screen with a line
+grid and totals, a record list with field permissions per role, and a size × colour stock matrix. Run
+`node scripts/serve.js` and open <http://127.0.0.1:4173/examples/>; every server is faked in the page.
+
+## Components
+
+Optional custom elements live in [`components/`](components/): `<jarvis-tag-input>` and
+`<jarvis-number-input>`. Import one and call its register function to use it (for example
+`@posibolt/jarvisui/components/number-input.js`). [`components/README.md`](components/README.md) explains
+the component contract and how to contribute one.
 
 ## The server contract
 
@@ -80,7 +175,7 @@ By default (`apiResponseAdapter`) the server answers with an envelope:
 
 | `httpStatusCode` | Meaning |
 |---|---|
-| 200 | Success: `fetch` resolves with `data`; a non-null `message` is shown as information. |
+| 200 | Success: `fetch` resolves with `data` as it is (`true`, `0`, `''` and strings included); a `message` that is not `null` or `''` is shown as information. |
 | 201 | Ask the user to confirm `message` (when `fetch` is called with `confirmCallback` true); on yes the command is sent again with `confirm: true` in the body (or `?confirm=true` on the URL for a list body or a multipart upload). |
 | 202 | Accepted: `fetch` resolves with the whole envelope. |
 | 403 | The session ended: the logout handler is called. |
@@ -88,7 +183,7 @@ By default (`apiResponseAdapter`) the server answers with an envelope:
 
 A 2xx body that is not an envelope is returned as plain data. The JSON body of a failed request
 (4xx/5xx) is read as an envelope too: `httpStatusCode` 403 calls the logout handler, anything else
-is an error.
+is an error. A 401 or 403 with an empty or HTML body (a login page) calls the logout handler too.
 
 Register the handlers once:
 
@@ -128,10 +223,12 @@ into CSS selectors go through `CSS.escape`. See [SECURITY.md](SECURITY.md).
 
 ## Browser support
 
-Current Chromium-based browsers and Firefox; the test suite runs in both. The library uses ES2020,
-`Proxy`, `WeakMap`, `CSS.escape`, `fetch` and `customElements`. Safari is not tested. The
-`is="select-input"` attribute is only read, never registered, so the library itself does not need
-customized built-in elements.
+The library and the components are plain ES2022: they use `??=`, `WeakRef`, `Array.prototype.at()`
+and class fields (`#private`, `static`), together with `Proxy`, `WeakMap`, `CSS.escape`, `fetch` and
+`customElements`. Any browser that runs ES2022 modules should work. The test suite runs in the
+Chromium and Firefox builds of Playwright 1.66 (Chromium 160, Firefox 162); Safari and older
+versions are not tested. The `is="select-input"` attribute is only read, never registered, so the
+library itself does not need customized built-in elements.
 
 ## Development
 
@@ -142,8 +239,15 @@ npm test                 # Playwright, Chromium + Firefox, against tests/harness
 node scripts/serve.js    # static server for the examples and the test harness
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Contributing
+
+JarvisUI is free to use and to build on. If you improve it, please send the improvement back:
+fixes, new components and examples are all welcome, so everyone benefits from them. Commits are
+signed off (`git commit -s`) to confirm you have the right to contribute the code. See
+[CONTRIBUTING.md](https://github.com/posiboltx/jarvisui/blob/main/CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Posibolt
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE): you may build on
+JarvisUI freely, but a modified or derived version must keep the notices and must not be presented
+as JarvisUI itself.

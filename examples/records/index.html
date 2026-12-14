@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- JarvisUI example: a searchable, paged list of records with a side-panel editor and field permissions per role.
+     The server is faked in app.js with setTransport: run `node scripts/serve.js` and open
+     http://127.0.0.1:4173/examples/records/ -->
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JarvisUI example: records with field permissions</title>
+    <link rel="stylesheet" href="../examples.css">
+    <style>
+        body { max-width: 78rem; }
+        .split { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1.5rem; align-items: start; }
+        .split.closed { grid-template-columns: minmax(0, 1fr); }
+        aside { border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; }
+        aside .grid { grid-template-columns: 7.5rem minmax(0, 1fr); }
+        aside jarvis-number-input { width: 100%; }
+        .pager { display: flex; gap: .75rem; align-items: center; margin-top: .75rem; }
+        .note { color: var(--muted); font-size: .9rem; }
+        .scope-note { background: rgba(198, 40, 40, .08); padding: .4rem .6rem; border-radius: .3rem; }
+        td jarvis-number-input { width: 8rem; }
+    </style>
+</head>
+<body>
+<p class="back"><a href="../">All examples</a></p>
+<header class="about">
+    <h1>Records with field permissions</h1>
+    <p>A master list with search, a category filter and paging; click a row (or press Enter on it) to edit the
+        record in the side panel; create, update and delete. Switch the role: the server answers with a
+        field-permission configuration, so fields and buttons become hidden or read-only for that role. As a
+        Clerk, records of the other branch are outside your access scope: their Delete button is hidden per row
+        and they open read-only. The fake server also refuses changes the role may not make: hiding a field in
+        the page is not security.</p>
+    <p>Uses <code>control</code> on table rows and a form, <code>data-jarvis-display</code> with
+        <code>data.privConfig</code> and the row access-scope flag <code>withinAccessScope</code>,
+        <code>data-jarvis-mapper</code>, <code>handle</code>, <code>rowData</code>, <code>fetch</code> with a
+        confirmation, field errors, and <code>&lt;jarvis-number-input&gt;</code>.</p>
+</header>
+
+<div class="toolbar">
+    <label>Role
+        <select id="role" data-jarvis="role">
+            <option value="viewer">Viewer</option>
+            <option value="clerk">Clerk (North branch)</option>
+            <option value="manager">Manager</option>
+        </select>
+    </label>
+    <input type="search" id="search" data-jarvis="search" placeholder="Search code or name" aria-label="Search">
+    <select id="categoryFilter" data-jarvis="categoryFilter" aria-label="Category filter">
+        <option value="">All categories</option>
+        <option value="R">Retail</option>
+        <option value="W">Wholesale</option>
+        <option value="S">Services</option>
+    </select>
+    <button type="button" data-jarvis="newRecord" data-jarvis-display="action.new">New record</button>
+</div>
+
+<div class="split closed" id="split">
+    <section>
+        <table data-jarvis="recordTable">
+            <thead>
+                <tr><th>Code</th><th>Name</th><th>Category</th><th>Branch</th><th class="num">Credit limit</th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr data-jarvis="rows" class="clickable" tabindex="0">
+                    <td data-jarvis="code"></td>
+                    <td data-jarvis="name"></td>
+                    <td data-jarvis="category" data-jarvis-mapper="categoryNames"></td>
+                    <td data-jarvis="branch" data-jarvis-mapper="branchNames"></td>
+                    <td class="num"><jarvis-number-input data-jarvis="creditLimit" data-decimals="2" readonly aria-label="Credit limit"></jarvis-number-input></td>
+                    <td><button type="button" data-jarvis="rowDelete" data-jarvis-display="row.delete">Delete</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <nav class="pager" aria-label="Pages">
+            <button type="button" data-jarvis="prevPage">Previous</button>
+            <span id="pageInfo" aria-live="polite"></span>
+            <button type="button" data-jarvis="nextPage">Next</button>
+        </nav>
+    </section>
+
+    <aside id="recordPanel" hidden aria-labelledby="panelTitle">
+        <h2 id="panelTitle">Record</h2>
+        <p id="scopeNote" class="scope-note" hidden></p>
+        <form data-jarvis="recordForm" data-jarvis-bd class="grid" novalidate>
+            <div class="field" data-jarvis-display="record.code">
+                <label for="code">Code</label><input id="code" type="text" data-jarvis="code">
+            </div>
+            <div class="field" data-jarvis-display="record.name">
+                <label for="name">Name</label><input id="name" type="text" data-jarvis="name">
+            </div>
+            <div class="field" data-jarvis-display="record.category">
+                <label for="category">Category</label>
+                <select id="category" data-jarvis="category" data-jarvis-options="categories"></select>
+            </div>
+            <div class="field" data-jarvis-display="record.branch">
+                <label for="branch">Branch</label>
+                <select id="branch" data-jarvis="branch" data-jarvis-options="branches"></select>
+            </div>
+            <div class="field" data-jarvis-display="record.creditLimit">
+                <label id="creditLimitLabel">Credit limit</label>
+                <jarvis-number-input id="creditLimit" data-jarvis="creditLimit" data-decimals="2" aria-label="Credit limit"></jarvis-number-input>
+            </div>
+            <div class="field" data-jarvis-display="record.internalNote">
+                <label for="internalNote">Internal note</label>
+                <textarea id="internalNote" data-jarvis="internalNote"></textarea>
+            </div>
+            <div class="field" data-jarvis-display="record.active">
+                <label for="active">Active</label>
+                <input id="active" type="checkbox" data-jarvis="active">
+            </div>
+        </form>
+        <div class="actions">
+            <button type="button" class="primary" data-jarvis="saveRecord" data-jarvis-display="action.save">Save</button>
+            <button type="button" data-jarvis="deleteRecord" data-jarvis-display="action.delete">Delete</button>
+            <button type="button" data-jarvis="closePanel">Close</button>
+        </div>
+        <p class="note" id="permissionNote"></p>
+    </aside>
+</div>
+
+<div id="message" class="status" role="status"></div>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle" data-role="title"></h2>
+    <p data-role="message"></p>
+    <div class="actions">
+        <button type="button" class="primary" data-role="yes">Yes</button>
+        <button type="button" data-role="no">No</button>
+    </div>
+</dialog>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

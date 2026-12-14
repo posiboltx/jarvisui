@@ -22,7 +22,8 @@ npm test
 specs in `tests/` against `tests/harness.html` in Chromium and Firefox. The harness loads
 `src/jarvisui.js` directly as a native module, so there is nothing to build.
 
-To try the example: `node scripts/serve.js`, then open <http://127.0.0.1:4173/examples/>.
+To try the examples: `node scripts/serve.js`, then open <http://127.0.0.1:4173/examples/>. To
+contribute a component, see [components/README.md](components/README.md).
 
 ## Making a change
 
@@ -45,6 +46,19 @@ See `.editorconfig`.
 This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By taking part you agree to
 abide by it.
 
+## Sign-off (Developer Certificate of Origin)
+
+Every commit in a pull request must carry a `Signed-off-by` line, which `git commit -s` adds:
+
+```
+Signed-off-by: Your Name <you@example.com>
+```
+
+It certifies that you wrote the change or otherwise have the right to submit it under the
+project's license, as set out in the [Developer Certificate of Origin](https://developercertificate.org/).
+Pull requests with unsigned commits cannot be merged.
+
 ## License
 
-By contributing you agree that your contributions are licensed under the [MIT License](LICENSE).
+JarvisUI is licensed under the [Apache License, Version 2.0](LICENSE). By contributing you agree
+that your contributions are licensed under the same license.
