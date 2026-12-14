@@ -9,9 +9,9 @@ imports this folder: you opt in by importing a component and calling its registe
 | [`number-input.js`](number-input.js) | `<jarvis-number-input>` | a `Number`, or `null` when empty |
 
 ```js
-import { control } from '@posibolt/jarvisui'
-import { registerTagInput } from '@posibolt/jarvisui/components/tag-input.js'
-import { registerNumberInput } from '@posibolt/jarvisui/components/number-input.js'
+import { control } from '@posiboltx/jarvisui'
+import { registerTagInput } from '@posiboltx/jarvisui/components/tag-input.js'
+import { registerNumberInput } from '@posiboltx/jarvisui/components/number-input.js'
 
 registerTagInput()        // defines <jarvis-tag-input> and marks it as a JarvisUI component
 registerNumberInput()     // defines <jarvis-number-input>

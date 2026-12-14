@@ -95,18 +95,18 @@ edition of the same library.
 ## Install
 
 ```sh
-npm install @posibolt/jarvisui
+npm install @posiboltx/jarvisui
 ```
 
 ```js
-import { control, handle, fetch } from '@posibolt/jarvisui'
+import { control, handle, fetch } from '@posiboltx/jarvisui'
 ```
 
-Without a bundler, import `node_modules/@posibolt/jarvisui/src/jarvisui.js` directly with
+Without a bundler, import `node_modules/@posiboltx/jarvisui/src/jarvisui.js` directly with
 `<script type="module">` or an import map.
 
 There are no TypeScript type definitions yet: in a TypeScript project, declare the module yourself
-(`declare module '@posibolt/jarvisui'`) or import it from JavaScript.
+(`declare module '@posiboltx/jarvisui'`) or import it from JavaScript.
 
 ## Example
 
@@ -128,7 +128,7 @@ There are no TypeScript type definitions yet: in a TypeScript project, declare t
 </form>
 
 <script type="module">
-  import * as jarvis from '@posibolt/jarvisui'
+  import * as jarvis from '@posiboltx/jarvisui'
 
   const statuses = [{ value: 'A', name: 'Active' }, { value: 'H', name: 'On hold' }]
   const customers = await jarvis.fetch({ url: '/api/customers/list', inputJson: true }, {})
@@ -161,7 +161,7 @@ grid and totals, a record list with field permissions per role, and a size × co
 
 Optional custom elements live in [`components/`](components/): `<jarvis-tag-input>` and
 `<jarvis-number-input>`. Import one and call its register function to use it (for example
-`@posibolt/jarvisui/components/number-input.js`). [`components/README.md`](components/README.md) explains
+`@posiboltx/jarvisui/components/number-input.js`). [`components/README.md`](components/README.md) explains
 the component contract and how to contribute one.
 
 ## The server contract

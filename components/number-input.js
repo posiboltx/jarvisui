@@ -5,7 +5,7 @@
 /*
  * <jarvis-number-input>: a number or money field for JarvisUI, formatted with Intl.NumberFormat.
  *
- *   import { registerNumberInput } from '@posibolt/jarvisui/components/number-input.js'
+ *   import { registerNumberInput } from '@posiboltx/jarvisui/components/number-input.js'
  *   registerNumberInput()                      // once, before control() binds a form that uses it
  *
  *   <jarvis-number-input data-jarvis="price" data-currency="EUR" data-locale="de-DE" aria-label="Price">

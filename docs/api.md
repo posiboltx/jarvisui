@@ -1,11 +1,11 @@
 # JarvisUI API reference
 
-Everything is a named export of `@posibolt/jarvisui` (`src/jarvisui.js`). The module has no
+Everything is a named export of `@posiboltx/jarvisui` (`src/jarvisui.js`). The module has no
 side effects on import; it touches the DOM only when you call it.
 
 ```js
-import { control, handle, fetch, registerErrorHandler } from '@posibolt/jarvisui'
-// or: import * as jarvis from '@posibolt/jarvisui'
+import { control, handle, fetch, registerErrorHandler } from '@posiboltx/jarvisui'
+// or: import * as jarvis from '@posiboltx/jarvisui'
 ```
 
 Contents

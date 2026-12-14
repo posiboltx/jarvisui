@@ -5,7 +5,7 @@
 /*
  * <jarvis-tag-input>: a list of short text tags shown as chips, for JarvisUI.
  *
- *   import { registerTagInput } from '@posibolt/jarvisui/components/tag-input.js'
+ *   import { registerTagInput } from '@posiboltx/jarvisui/components/tag-input.js'
  *   registerTagInput()                         // once, before control() binds a form that uses it
  *
  *   <jarvis-tag-input data-jarvis="tags" aria-label="Order tags" placeholder="Add a tag"></jarvis-tag-input>

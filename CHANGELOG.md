@@ -29,7 +29,7 @@ from the internal version:
   feature as "Field permissions", with the optional access-scope flag (`orgAccess`,
   `withinAccessScope`).
 - `components/`: optional custom elements, opted in with a register function and published with the
-  package (`@posibolt/jarvisui/components/*`): `<jarvis-tag-input>` (tags as chips) and
+  package (`@posiboltx/jarvisui/components/*`): `<jarvis-tag-input>` (tags as chips) and
   `<jarvis-number-input>` (numbers and money formatted with `Intl.NumberFormat`).
   `components/README.md` documents the component contract and how to contribute a component.
 - `examples/` is a gallery of runnable pages with a faked server: the basic list and form (moved to
