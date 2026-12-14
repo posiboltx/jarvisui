@@ -4,7 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- `boundData(element)`: the object an element is bound to (the object that holds its property, the
+  `{ name, value }` pair of a `select-input`, the array of a table or repeated `div` bound two-way),
+  or `undefined` when the element is not bound or was released. Applications that read the
+  library's internal `data(element, '__data')` key should use it instead: the `__` keys are not part
+  of the API.
+
+### Fixed
+
+- `package-lock.json` gave the package's license as MIT; it is Apache-2.0, as in `package.json`.
+- `release` also lets go of the object an option `select` without `data-jarvis-bd`, or a matrix
+  table, was bound to as a field of a larger form.
+
+## [0.1.0] - 2026-12-14
 
 First public release, under the Apache License 2.0. JarvisUI runs in production in many commercial
 products; this release publishes the same library as a standalone package, with these differences

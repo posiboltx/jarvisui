@@ -493,6 +493,24 @@ const rowData = (element) => {
     return item === noRepeat ? getData(element, 'dataJarvis') : item;
 };
 
+/**
+ * The object element is bound to: the object that holds the property the element shows or edits (a nested object
+ * for data-jarvis="address.city"; the { name, value } pair of a select-input), as bound (the proxy when two-way).
+ * For a table or a repeated div bound two-way, the array. undefined when element is not bound, or was released.
+ * Read only: the binding is changed through the object, or by control.
+ */
+const boundData = (element) => {
+    if (!element) {
+        return undefined;
+    }
+    const store = storeOf(element, false);
+    if (store !== undefined && store.has('__data')) {
+        return store.get('__data');
+    }
+    // A select filled from options without data-jarvis-bd, a matrix table: recorded as the field of a larger bind
+    return fieldOwners.get(element)?.data;
+};
+
 // The array index of the repeated row (a tr or a div repeat) that holds element. Outside rows:
 // data(element, 'dataJarvisIndex').
 const rowIndex = (element) => {
@@ -7123,6 +7141,7 @@ const releaseElements = (all, keptFirst) => {
             }
         }
         arrayContainers.delete(el);
+        fieldOwners.delete(el);
         radioTemplates.delete(el);
         radioAnchorsOf.delete(el);
         controlElements.delete(el);
@@ -7261,6 +7280,7 @@ export {setResponseAdapter}
 export {apiResponseAdapter}
 export {setMessages}
 export {dataAccess as data};
+export {boundData};
 export {rowData};
 export {rowIndex};
 export {release};

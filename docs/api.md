@@ -13,7 +13,7 @@ Contents
 - [Markup: the data-jarvis attributes](#markup-the-data-jarvis-attributes)
 - [Binding](#binding): `control`, `release`, bound arrays, `makeSelectArray`, `refreshOptions`, `sanitizeCustomElements`, `registerCustomComponent`
 - [Events](#events): `handle`, `handleMultiple`, `handleForm`, `setRecordEventHandler`, `clearAllEventHandlers`
-- [Element data](#element-data): `data`, `rowData`, `rowIndex`
+- [Element data](#element-data): `data`, `rowData`, `rowIndex`, `boundData`
 - [Field permissions](#field-permissions): `handlePrivConfig`, `handlePrivConfigRow`
 - [Server commands](#server-commands): `fetch`, `multipart`, `downloadFile`, `awaitPendingActivity`, `setRequestTimeout`, `setServerAndContext`, `getServerWithContext`, `getServerOnly`
 - [Handlers](#handlers): `registerErrorHandler`, `registerInProgressAndCompleted`
@@ -703,6 +703,8 @@ Element data is kept in a `WeakMap`, never in the DOM.
   application key (`data(table, 'data', …)`, `'masterData'`) never collides with it. One exception:
   the options array of a `button`, `select` or `select-input` with `data-jarvis-options` is stored
   under `options` (and is returned by `data(el)`), as documented for those elements.
+- The `__` keys are not part of the API and may change in any release: read the object an element
+  is bound to with [`boundData(element)`](#bounddataelement).
 
 ### `rowData(element)` / `rowIndex(element)`
 
@@ -716,6 +718,29 @@ with `data(input, 'dataJarvis', input.files)` before calling `multipart`.
 Rows must be removed through the array (`splice`, `pop`, `shift`, `length`, a new array): when the
 application removes a row from the page itself, the other rows keep their indexes until the array
 changes next.
+
+### `boundData(element)`
+
+The object `element` is bound to: the object that holds the property the element shows or edits,
+as bound (the proxy when the binding is two-way, so an assignment through it shows in the page).
+
+- A field, display element, radio, `select` or custom component: the object that holds its property;
+  for `data-jarvis="address.city"`, the nested `address` object. In a repeated row, the row's item
+  (the same object as `rowData(element)`).
+- An `input is="select-input"`: the `{ name, value }` pair it sets.
+- A table or repeated `div` bound two-way: the array.
+- `undefined` for an element no `control` bound (a wrapper, an element with no `data-jarvis`, a
+  table or repeated `div` bound one-way), an element inside a released part (`release`) until
+  `control` binds it again, and for `null` or `undefined`.
+
+Read only: change the binding through the object (or by `control`), not by replacing it.
+
+```js
+handle('statusMenu', 'inputSelected', (e) => {
+    const selected = boundData(e.currentTarget)   // { name, value }
+    filter.status = selected.value
+})
+```
 
 ---
 
